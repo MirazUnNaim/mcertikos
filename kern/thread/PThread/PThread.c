@@ -42,7 +42,12 @@ unsigned int thread_spawn(void *entry, unsigned int id, unsigned int quota)
 
     spinlock_acquire(&sched_lk);
 
-    // TODO [Lab 4]
+    pid = kctx_new(entry, id, quota);
+    if (pid != NUM_IDS) {
+        tcb_set_cpu(pid, get_pcpu_idx());
+        tcb_set_state(pid, TSTATE_READY);
+        tqueue_enqueue(NUM_IDS + get_pcpu_idx(), pid);
+    }
 
     spinlock_release(&sched_lk);
 
@@ -65,7 +70,22 @@ void thread_yield(void)
 {
     spinlock_acquire(&sched_lk);
 
-    // TODO [Lab 4]
+    {
+        unsigned int old_cur = get_curid();
+        unsigned int rdq = NUM_IDS + get_pcpu_idx();
+        unsigned int new_cur;
+
+        tcb_set_state(old_cur, TSTATE_READY);
+        tqueue_enqueue(rdq, old_cur);
+        new_cur = tqueue_dequeue(rdq);
+        tcb_set_state(new_cur, TSTATE_RUN);
+        set_curid(new_cur);
+
+        spinlock_release(&sched_lk);      // release on both paths, before switching
+        if (old_cur != new_cur) {
+            kctx_switch(old_cur, new_cur);
+        }
+    }
 }
 
 void sched_update(void)

@@ -98,7 +98,11 @@ void pgflt_handler(tf_t *tf)
  */
 void exception_handler(tf_t *tf)
 {
-    // TODO [Lab 5]
+    if (tf->trapno == T_PGFLT) {
+        pgflt_handler(tf);
+    } else {
+        default_exception_handler(tf);
+    }
 }
 
 static int spurious_intr_handler(void)
@@ -125,7 +129,17 @@ static int default_intr_handler(void)
  */
 void interrupt_handler(tf_t *tf)
 {
-    // TODO [Lab 5]
+    switch (tf->trapno) {
+    case T_IRQ0 + IRQ_SPURIOUS:
+        spurious_intr_handler();
+        break;
+    case T_IRQ0 + IRQ_TIMER:
+        timer_intr_handler();
+        break;
+    default:
+        default_intr_handler();
+        break;
+    }
 
     // TODO [Lab 7]: handle the disk interrupts (T_IRQ0 + IRQ_IDE1) here: call
     // ide_intr(), then acknowledge the interrupt with intr_eoi().

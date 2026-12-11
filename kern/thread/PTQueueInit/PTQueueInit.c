@@ -9,11 +9,13 @@
  */
 void tqueue_init(unsigned int mbi_addr)
 {
-    // TODO [Lab 4]: define your local variables here.
+    unsigned int i;
 
     tcb_init(mbi_addr);
 
-    // TODO [Lab 4]
+    for (i = 0; i < NUM_IDS + NUM_CPUS; i++) {
+        tqueue_init_at_id(i);
+    }
 }
 
 /**
@@ -24,7 +26,18 @@ void tqueue_init(unsigned int mbi_addr)
  */
 void tqueue_enqueue(unsigned int chid, unsigned int pid)
 {
-    // TODO [Lab 4]
+    unsigned int tail = tqueue_get_tail(chid);
+    if (tail == NUM_IDS) {                 // empty queue: pid is the only element
+        tqueue_set_head(chid, pid);
+        tqueue_set_tail(chid, pid);
+        tcb_set_prev(pid, NUM_IDS);
+        tcb_set_next(pid, NUM_IDS);
+    } else {                               // link pid after the old tail
+        tcb_set_next(tail, pid);
+        tcb_set_prev(pid, tail);
+        tcb_set_next(pid, NUM_IDS);
+        tqueue_set_tail(chid, pid);
+    }
 }
 
 /**
@@ -34,8 +47,22 @@ void tqueue_enqueue(unsigned int chid, unsigned int pid)
  */
 unsigned int tqueue_dequeue(unsigned int chid)
 {
-    // TODO [Lab 4]
-    return 0;
+    unsigned int head = tqueue_get_head(chid);
+    unsigned int next;
+    if (head == NUM_IDS) {
+        return NUM_IDS;                    // empty queue
+    }
+    next = tcb_get_next(head);
+    if (next == NUM_IDS) {                 // it was the only element
+        tqueue_set_head(chid, NUM_IDS);
+        tqueue_set_tail(chid, NUM_IDS);
+    } else {
+        tcb_set_prev(next, NUM_IDS);
+        tqueue_set_head(chid, next);
+    }
+    tcb_set_prev(head, NUM_IDS);
+    tcb_set_next(head, NUM_IDS);
+    return head;
 }
 
 /**
@@ -44,5 +71,23 @@ unsigned int tqueue_dequeue(unsigned int chid)
  */
 void tqueue_remove(unsigned int chid, unsigned int pid)
 {
-    // TODO [Lab 4]
+    unsigned int head = tqueue_get_head(chid);
+    unsigned int tail = tqueue_get_tail(chid);
+    unsigned int prev = tcb_get_prev(pid);
+    unsigned int next = tcb_get_next(pid);
+    if (head == pid && tail == pid) {      // only element
+        tqueue_set_head(chid, NUM_IDS);
+        tqueue_set_tail(chid, NUM_IDS);
+    } else if (head == pid) {              // head
+        tcb_set_prev(next, NUM_IDS);
+        tqueue_set_head(chid, next);
+    } else if (tail == pid) {              // tail
+        tcb_set_next(prev, NUM_IDS);
+        tqueue_set_tail(chid, prev);
+    } else if (prev != NUM_IDS && next != NUM_IDS) {   // middle
+        tcb_set_next(prev, next);
+        tcb_set_prev(next, prev);
+    }
+    tcb_set_prev(pid, NUM_IDS);
+    tcb_set_next(pid, NUM_IDS);
 }

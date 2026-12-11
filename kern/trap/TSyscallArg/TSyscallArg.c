@@ -10,38 +10,32 @@
  */
 unsigned int syscall_get_arg1(tf_t *tf)
 {
-    // TODO [Lab 5]
-    return 0;
+    return tf->regs.eax;
 }
 
 unsigned int syscall_get_arg2(tf_t *tf)
 {
-    // TODO [Lab 5]
-    return 0;
+    return tf->regs.ebx;
 }
 
 unsigned int syscall_get_arg3(tf_t *tf)
 {
-    // TODO [Lab 5]
-    return 0;
+    return tf->regs.ecx;
 }
 
 unsigned int syscall_get_arg4(tf_t *tf)
 {
-    // TODO [Lab 5]
-    return 0;
+    return tf->regs.edx;
 }
 
 unsigned int syscall_get_arg5(tf_t *tf)
 {
-    // TODO [Lab 5]
-    return 0;
+    return tf->regs.esi;
 }
 
 unsigned int syscall_get_arg6(tf_t *tf)
 {
-    // TODO [Lab 5]
-    return 0;
+    return tf->regs.edi;
 }
 
 /**
@@ -50,7 +44,7 @@ unsigned int syscall_get_arg6(tf_t *tf)
  */
 void syscall_set_errno(tf_t *tf, unsigned int errno)
 {
-    // TODO [Lab 5]
+    tf->regs.eax = errno;
 }
 
 /**
@@ -59,25 +53,25 @@ void syscall_set_errno(tf_t *tf, unsigned int errno)
  */
 void syscall_set_retval1(tf_t *tf, unsigned int retval)
 {
-    // TODO [Lab 5]
+    tf->regs.ebx = retval;
 }
 
 void syscall_set_retval2(tf_t *tf, unsigned int retval)
 {
-    // TODO [Lab 5]
+    tf->regs.ecx = retval;
 }
 
 void syscall_set_retval3(tf_t *tf, unsigned int retval)
 {
-    // TODO [Lab 5]
+    tf->regs.edx = retval;
 }
 
 void syscall_set_retval4(tf_t *tf, unsigned int retval)
 {
-    // TODO [Lab 5]
+    tf->regs.esi = retval;
 }
 
 void syscall_set_retval5(tf_t *tf, unsigned int retval)
 {
-    // TODO [Lab 5]
+    tf->regs.edi = retval;
 }

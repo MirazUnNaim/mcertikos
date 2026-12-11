@@ -93,7 +93,58 @@ extern uint8_t _binary___obj_user_fork_test_fork_test_start[];
  */
 void sys_spawn(tf_t *tf)
 {
-    // TODO [Lab 5]
+    unsigned int curid = get_curid();
+    unsigned int elf_id = syscall_get_arg2(tf);
+    unsigned int quota = syscall_get_arg3(tf);
+    unsigned int new_pid;
+    void *elf_addr;
+
+    if (!container_can_consume(curid, quota)) {
+        syscall_set_errno(tf, E_EXCEEDS_QUOTA);
+        syscall_set_retval1(tf, NUM_IDS);
+        return;
+    }
+    if (curid * MAX_CHILDREN + 1 + MAX_CHILDREN > NUM_IDS) {
+        syscall_set_errno(tf, E_MAX_NUM_CHILDEN_REACHED);
+        syscall_set_retval1(tf, NUM_IDS);
+        return;
+    }
+    if (container_get_nchildren(curid) >= MAX_CHILDREN) {
+        syscall_set_errno(tf, E_INVAL_CHILD_ID);
+        syscall_set_retval1(tf, NUM_IDS);
+        return;
+    }
+
+    switch (elf_id) {
+    case 1:
+        elf_addr = _binary___obj_user_pingpong_ping_start;
+        break;
+    case 2:
+        elf_addr = _binary___obj_user_pingpong_pong_start;
+        break;
+    case 3:
+        elf_addr = _binary___obj_user_pingpong_ding_start;
+        break;
+    case 4:
+        elf_addr = _binary___obj_user_fstest_fstest_start;
+        break;
+    case 5:
+        elf_addr = _binary___obj_user_fork_test_fork_test_start;
+        break;
+    default:
+        syscall_set_errno(tf, E_INVAL_PID);
+        syscall_set_retval1(tf, NUM_IDS);
+        return;
+    }
+
+    new_pid = proc_create(elf_addr, quota);
+    if (new_pid == NUM_IDS) {
+        syscall_set_errno(tf, E_INVAL_PID);
+        syscall_set_retval1(tf, NUM_IDS);
+    } else {
+        syscall_set_errno(tf, E_SUCC);
+        syscall_set_retval1(tf, new_pid);
+    }
 }
 
 /**
@@ -104,7 +155,8 @@ void sys_spawn(tf_t *tf)
  */
 void sys_yield(tf_t *tf)
 {
-    // TODO [Lab 5]
+    thread_yield();
+    syscall_set_errno(tf, E_SUCC);
 }
 
 /**
